@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anh có điều muốn nói</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: #f7f7f7;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Vùng chứa nút nhấn ở trung tâm */
+        .main-container {
+            text-align: center;
+            z-index: 5;
+        }
+
+        /* Hiệu ứng nhịp tim đập nhẹ nhàng cho nút nhấn thu hút hơn */
+        @keyframes heartbeat {
+            0% { transform: scale(1); box-shadow: 0 4px 6px rgba(16, 48, 103, 0.2); }
+            50% { transform: scale(1.06); box-shadow: 0 10px 20px rgba(16, 48, 103, 0.3); }
+            100% { transform: scale(1); box-shadow: 0 4px 6px rgba(16, 48, 103, 0.2); }
+        }
+
+        .btn-click {
+            background-color: #103067;
+            color: white;
+            border: none;
+            padding: 14px 35px;
+            font-size: 1.1rem;
+            font-weight: 500;
+            border-radius: 30px; /* Bo tròn viền cho mềm mại */
+            cursor: pointer;
+            transition: background 0.2s;
+            animation: heartbeat 2s infinite ease-in-out;
+        }
+
+        .btn-click:active {
+            transform: scale(0.95);
+            background-color: #0b224a;
+            animation: none;
+        }
+
+        /* Thiết kế ô Polaroid vàng nhạt nhỏ gọn, tinh tế */
+        .popup-window {
+            position: absolute;
+            width: 140px; /* Thu nhỏ kích thước ô lại cho đẹp */
+            height: 170px; 
+            background-color: #fdfaf0; 
+            border: 1px solid #eadeb8; 
+            border-radius: 8px;
+            box-shadow: 0 6px 16px rgba(0,0,0,0.1); 
+            overflow: hidden;
+            z-index: 10;
+            padding: 8px; /* Khoảng đệm viền ảnh */
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            animation: fadeIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.15) both;
+        }
+
+        /* Tối ưu kích thước ô ảnh nhỏ hơn nữa khi mở trên điện thoại */
+        @media (max-width: 480px) {
+            .popup-window {
+                width: 100px;
+                height: 125px;
+                padding: 5px;
+            }
+        }
+
+        @keyframes fadeIn {
+            0% { transform: scale(0.7) translateY(20px); opacity: 0; }
+            100% { transform: scale(1) translateY(0); opacity: 1; }
+        }
+
+        /* Khung hiển thị ảnh trọn vẹn */
+.popup-body {
+            width: 100%;
+            height: 100%;
+            border-radius: 4px;
+            overflow: hidden;
+            background: transparent;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .popup-body img {
+            width: 100%;
+            height: 100%;
+            /* GIẢI PHÁP: Giữ nguyên 100% bố cục ảnh gốc, không mất đầu hay vệt đen */
+            object-fit: contain; 
+            display: block;
+        }
+
+        /* --- HIỆU ỨNG TRÁI TIM BAY NHẸ NHÀNG --- */
+        .heart {
+            position: absolute;
+            bottom: -20px;
+            font-size: 20px;
+            opacity: 0;
+            z-index: 2;
+            pointer-events: none;
+            animation: flyUp 6s linear infinite;
+        }
+
+        @keyframes flyUp {
+            0% {
+                bottom: -20px;
+                transform: translateX(0) rotate(0deg);
+                opacity: 0;
+            }
+            10% { opacity: 0.5; }
+            90% { opacity: 0.5; }
+            100% {
+                bottom: 105vh;
+                transform: translateX(80px) rotate(45deg);
+                opacity: 0;
+            }
+        }
+        
+        .footer-text {
+            position: absolute;
+            bottom: 15px;
+            font-size: 0.8rem;
+            color: #aaa;
+            z-index: 5;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="main-container">
+        <button class="btn-click" onclick="startSurprise()">Nhấn vào đây</button>
+    </div>
+
+    <div class="footer-text">Design by Nguyen Duc Luong</div>
+
+    <script>
+        // Đường dẫn file ảnh
+        const URL_ANH_CUA_BAN = "gai1_xinh.png"; 
+        
+        // Thời gian bung ảnh kéo dài trong 10 giây
+        const TONG_SO_ANH = 100; 
+        const THOI_GIAN_DELAY_MS = 200; // 50 ảnh * 200ms = đúng 10 giây dừng lại hẳn
+
+        const heartColors = ['#ffb6c1', '#ffc0cb', '#ff69b4', '#ff7f50', '#f4a460'];
+
+        // Tạo hiệu ứng tim bay nhẹ nhàng xung quanh màn hình
+        setInterval(createHeart, 450);
+
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.className = 'heart';
+            heart.innerHTML = '❤️';
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.fontSize = Math.random() * (22 - 14) + 14 + 'px';
+            heart.style.color = heartColors[Math.floor(Math.random() * heartColors.length)];
+            
+            const duration = Math.random() * (8 - 5) + 5;
+            heart.style.animationDuration = duration + 's';
+
+            document.body.appendChild(heart);
+
+            setTimeout(() => {
+                heart.remove();
+            }, duration * 1000);
+        }
+
+        function startSurprise() {
+            // Dọn dẹp ảnh cũ nếu có bấm lại lần 2
+document.querySelectorAll('.popup-window').forEach(el => el.remove());
+            
+            let currentDelay = 0;
+
+            for (let i = 0; i < TONG_SO_ANH; i++) {
+                setTimeout(() => {
+                    createPopup();
+                }, currentDelay);
+                
+                currentDelay += THOI_GIAN_DELAY_MS; 
+            }
+        }
+
+        function createPopup() {
+            const popup = document.createElement('div');
+            popup.className = 'popup-window';
+
+            // Tính toán kích thước ô dựa theo thiết bị tại thời điểm chạy (Responsive cực chuẩn)
+            const isMobile = window.innerWidth <= 480;
+            const popupWidth = isMobile ? 105 : 145;
+            const popupHeight = isMobile ? 130 : 175;
+
+            // Đảm bảo ảnh tràn ra sát mép màn hình của cả PC lẫn Mobile
+            const screenWidth = window.innerWidth - popupWidth;
+            const screenHeight = window.innerHeight - popupHeight;
+
+            const randomX = Math.max(5, Math.floor(Math.random() * screenWidth));
+            const randomY = Math.max(5, Math.floor(Math.random() * screenHeight));
+
+            popup.style.left = randomX + 'px';
+            popup.style.top = randomY + 'px';
+
+            // Cấu trúc khung hình Polaroid tối giản tinh tế
+            popup.innerHTML = `
+                <div class="popup-body">
+                    <img src="${URL_ANH_CUA_BAN}" alt="Xinh đẹp" onerror="this.style.display='none';">
+                </div>
+            `;
+
+            // Đem ô được bấm chuột hoặc chạm tay lên trên cùng màn hình
+            const bringToFront = () => {
+                document.querySelectorAll('.popup-window').forEach(el => el.style.zIndex = 10);
+                popup.style.zIndex = 999;
+            };
+            
+            popup.addEventListener('mousedown', bringToFront);
+            popup.addEventListener('touchstart', bringToFront, {passive: true});
+
+            document.body.appendChild(popup);
+        }
+    </script>
+</body>
+</html>
